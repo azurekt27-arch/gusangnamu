@@ -1,0 +1,796 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>구상나무 기후위기탈출 — 국립생태원</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    background: #1a0f06;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(76,175,80,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(139,105,20,0.12) 0%, transparent 50%);
+  }
+
+  #game {
+    width: 100%;
+    max-width: 680px;
+    background: #2d1a0e;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.05);
+    border: 1px solid #4a3010;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #1a3d1a 0%, #2d5a1b 60%, #1e4010 100%);
+    padding: 16px 24px;
+    border-bottom: 3px solid #8b6914;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-icon { font-size: 30px; flex-shrink: 0; }
+  .header-info { flex: 1; }
+  .header-title { font-size: 17px; font-weight: 900; color: #f5d67a; letter-spacing: 0.5px; }
+  .header-sub { font-size: 11px; color: #a8c89a; margin-top: 2px; }
+  .progress-wrap { min-width: 130px; }
+  .progress-label { font-size: 11px; color: #a8c89a; margin-bottom: 5px; text-align: right; }
+  .progress-bar { height: 8px; background: #1a2a1a; border-radius: 4px; overflow: hidden; border: 1px solid #3d6b20; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4caf50, #8bc34a);
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeSlideIn 0.45s ease; }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── TITLE SCREEN ── */
+  #title-screen {
+    padding: 48px 32px 40px;
+    text-align: center;
+    background:
+      url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff06'%3E%3Cpolygon points='40,4 48,18 32,18'/%3E%3Cpolygon points='40,15 52,34 28,34'/%3E%3Cpolygon points='40,28 56,52 24,52'/%3E%3Crect x='34' y='54' width='12' height='14'/%3E%3C/g%3E%3C/svg%3E"),
+      #2d1a0e;
+  }
+  .title-badge {
+    display: inline-block;
+    background: rgba(76,175,80,0.15);
+    border: 1px solid #4caf50;
+    border-radius: 20px;
+    padding: 5px 18px;
+    font-size: 12px;
+    color: #8bc34a;
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+  .title-year {
+    font-size: 11px;
+    color: #6a5030;
+    letter-spacing: 4px;
+    margin-bottom: 10px;
+  }
+  .title-main {
+    font-size: 52px;
+    font-weight: 900;
+    color: #f5d67a;
+    line-height: 1.05;
+    margin-bottom: 10px;
+    text-shadow: 3px 3px 0 #6b4e0a, 0 0 40px rgba(245,214,122,0.2);
+    letter-spacing: -1px;
+  }
+  .title-sub {
+    font-size: 17px;
+    color: #c8a84a;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .title-genre {
+    font-size: 13px;
+    color: #7a6040;
+    margin-bottom: 36px;
+    letter-spacing: 1px;
+  }
+  .story-box {
+    background: #1a1008;
+    border: 1px solid #6b4e14;
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin: 0 auto 32px;
+    max-width: 480px;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.85;
+    color: #c8b090;
+  }
+  .story-box strong { color: #f5d67a; }
+  .story-box .story-header {
+    font-size: 15px;
+    font-weight: 900;
+    color: #f5d67a;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mission-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .chip {
+    background: #1a2d1a;
+    border: 1px solid #3d6b20;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #8bc34a;
+  }
+  .btn-start {
+    background: linear-gradient(135deg, #2d5a1b 0%, #4caf50 100%);
+    border: 2px solid #8bc34a;
+    color: #fff;
+    font-size: 19px;
+    font-weight: 900;
+    padding: 15px 48px;
+    border-radius: 12px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.25s;
+    font-family: inherit;
+    box-shadow: 0 6px 20px rgba(76,175,80,0.3);
+  }
+  .btn-start:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 10px 28px rgba(76,175,80,0.45);
+  }
+  .btn-start:active { transform: scale(0.98); }
+
+  /* ── PUZZLE SCREEN ── */
+  #puzzle-screen { padding: 28px 28px 32px; }
+
+  .room-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #8b6914;
+    color: #fff8e0;
+    font-size: 11px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .puzzle-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: #f5d67a;
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+
+  .puzzle-story {
+    background: #1a1008;
+    border-left: 4px solid #8b6914;
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #c8b090;
+    line-height: 1.8;
+    margin-bottom: 18px;
+  }
+
+  .hint-toggle {
+    background: transparent;
+    border: 1px solid #4a3510;
+    color: #8b6914;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 14px;
+    font-family: inherit;
+    transition: all 0.2s;
+    font-weight: 700;
+  }
+  .hint-toggle:hover { border-color: #8b6914; color: #f5d67a; background: rgba(139,105,20,0.1); }
+
+  .hint-box {
+    background: #1a1505;
+    border: 1px solid #4a3510;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 13px;
+    color: #c8a84a;
+    margin-bottom: 14px;
+    display: none;
+    line-height: 1.7;
+    animation: fadeSlideIn 0.25s ease;
+  }
+  .hint-box.show { display: block; }
+
+  .puzzle-question {
+    background: #1a2d1a;
+    border: 1.5px solid #3d6b20;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 0;
+  }
+
+  .q-text {
+    font-size: 15px;
+    color: #d0e8b0;
+    line-height: 1.7;
+    margin-bottom: 16px;
+    font-weight: 700;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .opt-btn {
+    background: #1a1008;
+    border: 1.5px solid #3a2808;
+    border-radius: 10px;
+    padding: 13px 18px;
+    color: #c8b090;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    font-family: inherit;
+    line-height: 1.5;
+    position: relative;
+    overflow: hidden;
+  }
+  .opt-btn::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: #3a2808;
+    transition: background 0.2s;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: #8b6914;
+    background: #2a1f0a;
+    color: #f5d67a;
+    transform: translateX(2px);
+  }
+  .opt-btn:hover:not(:disabled)::before { background: #8b6914; }
+  .opt-btn.correct { border-color: #4caf50 !important; background: #0d2b0d !important; color: #8bc34a !important; }
+  .opt-btn.correct::before { background: #4caf50 !important; }
+  .opt-btn.wrong { border-color: #e24b4a !important; background: #2b0d0d !important; color: #f09595 !important; }
+  .opt-btn.wrong::before { background: #e24b4a !important; }
+  .opt-btn:disabled { cursor: default; }
+
+  .feedback {
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-top: 14px;
+    font-size: 14px;
+    line-height: 1.75;
+    display: none;
+  }
+  .feedback.show { display: block; animation: fadeSlideIn 0.3s ease; }
+  .feedback.correct-fb { background: #0d2b0d; border: 1.5px solid #4caf50; color: #8bc34a; }
+  .feedback.wrong-fb { background: #2b0d0d; border: 1.5px solid #e24b4a; color: #e8a090; }
+  .feedback-title { font-size: 16px; font-weight: 900; margin-bottom: 8px; }
+
+  .clue-box {
+    background: rgba(139,105,20,0.12);
+    border: 1px dashed #8b6914;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: #e8c060;
+    display: none;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .clue-box.show { display: block; animation: fadeSlideIn 0.4s ease; }
+
+  .btn-next {
+    background: linear-gradient(135deg, #2d5a1b, #4caf50);
+    border: 2px solid #8bc34a;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    padding: 12px 30px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 18px;
+    display: none;
+    transition: all 0.25s;
+    font-family: inherit;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 14px rgba(76,175,80,0.3);
+  }
+  .btn-next.show { display: inline-block; }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(76,175,80,0.4); }
+
+  /* ── CLEAR SCREEN ── */
+  #clear-screen {
+    text-align: center;
+    padding: 52px 32px 44px;
+    background: radial-gradient(ellipse at center, rgba(76,175,80,0.06) 0%, transparent 70%), #2d1a0e;
+  }
+
+  .clear-tree {
+    font-size: 72px;
+    margin-bottom: 4px;
+    display: block;
+    animation: treePulse 2s ease-in-out infinite;
+  }
+  @keyframes treePulse {
+    0%, 100% { transform: scale(1) rotate(-2deg); }
+    50% { transform: scale(1.08) rotate(2deg); }
+  }
+
+  .clear-sparks { font-size: 28px; margin-bottom: 16px; letter-spacing: 8px; }
+
+  .clear-title {
+    font-size: 36px;
+    font-weight: 900;
+    color: #f5d67a;
+    margin-bottom: 6px;
+    text-shadow: 2px 2px 0 #6b4e0a;
+  }
+  .clear-sub {
+    font-size: 16px;
+    color: #8bc34a;
+    margin-bottom: 28px;
+    font-weight: 700;
+  }
+
+  .score-board {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    background: #1a1008;
+    border: 2px solid #8b6914;
+    border-radius: 16px;
+    padding: 18px 36px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .score-label { font-size: 11px; color: #7a6040; letter-spacing: 3px; font-weight: 700; margin-bottom: 4px; }
+  .score-num { font-size: 56px; font-weight: 900; color: #f5d67a; line-height: 1; }
+  .score-denom { font-size: 20px; color: #8b6914; font-weight: 700; }
+
+  .stars { font-size: 36px; margin: 12px 0 24px; letter-spacing: 4px; }
+
+  .clear-message {
+    background: #1a2d1a;
+    border: 1.5px solid #4caf50;
+    border-radius: 14px;
+    padding: 20px 24px;
+    max-width: 460px;
+    margin: 0 auto 28px;
+    text-align: left;
+    font-size: 14px;
+    color: #c8e0b0;
+    line-height: 1.85;
+  }
+  .clear-message .msg-header {
+    font-size: 16px;
+    font-weight: 900;
+    color: #8bc34a;
+    margin-bottom: 10px;
+  }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .tag {
+    background: #1a3d1a;
+    border: 1px solid #3d6b20;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #8bc34a;
+    font-weight: 700;
+  }
+
+  .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-secondary {
+    background: transparent;
+    border: 2px solid #8b6914;
+    color: #f5d67a;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px 24px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .btn-secondary:hover { background: rgba(139,105,20,0.15); }
+
+  .btn-primary-sm {
+    background: linear-gradient(135deg, #1a3d1a, #4caf50);
+    border: 2px solid #4caf50;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px 24px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .btn-primary-sm:hover { transform: translateY(-1px); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #1a1008; }
+  ::-webkit-scrollbar-thumb { background: #4a3010; border-radius: 3px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 500px) {
+    .title-main { font-size: 38px; }
+    #title-screen, #clear-screen { padding: 36px 20px 32px; }
+    #puzzle-screen { padding: 22px 18px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="game">
+
+  <!-- HEADER -->
+  <div class="header">
+    <span class="header-icon">🌲</span>
+    <div class="header-info">
+      <div class="header-title">구상나무 기후위기탈출</div>
+      <div class="header-sub">국립생태원 · 생태진로체험 식물학자 편 · 2026</div>
+    </div>
+    <div class="progress-wrap" id="hdr-progress" style="display:none">
+      <div class="progress-label" id="progress-label">미션 1 / 5</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- ① TITLE SCREEN -->
+  <div id="title-screen" class="screen active">
+    <div class="title-year">2026 · NATIONAL INSTITUTE OF ECOLOGY</div>
+    <div class="title-badge">🔍 탐정 식물학자 미션</div>
+    <div class="title-main">구상나무<br>기후위기탈출</div>
+    <div class="title-sub">생태진로체험 — 식물학자 편</div>
+    <div class="title-genre">🕵️ 추리 · 생태 · 방탈출</div>
+
+    <div class="story-box">
+      <div class="story-header">📜 긴급 미션 브리핑</div>
+      한국의 대표 나무이자 전 세계 크리스마스트리의 원조, <strong>구상나무</strong>가 기후위기로 사라지고 있어요!<br><br>
+      실종된 국립생태원 식물학자 <strong>박연구원</strong>이 남긴 암호화된 연구 노트를 해독하고,
+      구상나무를 구할 방법을 찾아 <strong>비밀 연구실에서 탈출</strong>하세요!
+      <div class="mission-chips">
+        <span class="chip">🌲 5개 방</span>
+        <span class="chip">🔑 암호 단서</span>
+        <span class="chip">🏆 500점 만점</span>
+        <span class="chip">💡 힌트 제공</span>
+      </div>
+    </div>
+
+    <button class="btn-start" onclick="startGame()">🔍 수사 시작!</button>
+  </div>
+
+  <!-- ② PUZZLE SCREEN -->
+  <div id="puzzle-screen" class="screen">
+    <div id="room-badge" class="room-badge"></div>
+    <div id="puzzle-title" class="puzzle-title"></div>
+    <div id="puzzle-story" class="puzzle-story"></div>
+
+    <button class="hint-toggle" id="hint-toggle" onclick="toggleHint()">💡 힌트 보기</button>
+    <div class="hint-box" id="hint-box"></div>
+
+    <div class="puzzle-question">
+      <div id="q-text" class="q-text"></div>
+      <div class="options" id="options"></div>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+    <div id="clue-box" class="clue-box"></div>
+    <button class="btn-next" id="btn-next" onclick="nextPuzzle()"></button>
+  </div>
+
+  <!-- ③ CLEAR SCREEN -->
+  <div id="clear-screen" class="screen">
+    <span class="clear-tree">🌲</span>
+    <div class="clear-sparks">✨🎉✨</div>
+    <div class="clear-title">탈출 성공!</div>
+    <div class="clear-sub">구상나무를 지켜냈어요!</div>
+
+    <div class="score-board">
+      <div class="score-label">최종 점수</div>
+      <div>
+        <span class="score-num" id="final-score">0</span>
+        <span class="score-denom"> / 500</span>
+      </div>
+    </div>
+
+    <div class="stars" id="star-display"></div>
+
+    <div class="clear-message">
+      <div class="msg-header">🎉 훌륭한 식물학자!</div>
+      여러분은 구상나무의 위기를 직접 탐구하고, 기후변화가 고산 생태계에 미치는 영향을 알아냈어요.<br><br>
+      구상나무는 지금 이 순간에도 우리의 관심과 행동이 필요합니다.
+      <strong style="color:#8bc34a">탄소 줄이기, 에너지 절약, 생태 보호</strong>로 구상나무를 함께 지켜주세요! 🌿
+      <div class="tag-list">
+        <span class="tag">🌲 구상나무 고유종</span>
+        <span class="tag">🌡️ 기후위기</span>
+        <span class="tag">🔬 식물학자</span>
+        <span class="tag">🏔️ 고산생태계</span>
+        <span class="tag">🌍 탄소중립</span>
+        <span class="tag">🏛️ 국립생태원</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="restartGame()">🔄 다시 도전</button>
+      <button class="btn-primary-sm" onclick="copyResult()">📋 결과 복사</button>
+    </div>
+  </div>
+
+</div><!-- #game -->
+
+<script>
+const puzzles = [
+  {
+    room: "🚪 방 1 / 5 — 연구 노트 해독실",
+    title: "구상나무의 비밀",
+    story: "박연구원의 책상에서 낡은 노트를 발견했어요. 노트에는 구상나무에 대한 첫 번째 단서가 암호로 적혀 있습니다. 이 나무는 세계 어디에서 왔을까요?",
+    hint: "크리스마스트리 하면 뭐가 생각나나요? 사실 그 트리의 원조는 우리나라 고유 나무예요!",
+    q: "구상나무(Abies koreana)는 세계적으로 어디서만 자라는 특별한 나무일까요?",
+    options: [
+      "캐나다 로키산맥 고산지대",
+      "한국의 높은 산(한라산, 지리산, 설악산 등)",
+      "일본 홋카이도 침엽수림",
+      "시베리아 타이가 숲"
+    ],
+    correct: 1,
+    correctFb: "✅ 정답! 구상나무는 <b>한국 고유종</b>이에요! 한라산, 지리산, 설악산 등 해발 1,000m 이상 고산지대에서만 자라는 특별한 나무랍니다. 전 세계 크리스마스트리의 원조가 바로 우리 구상나무예요!",
+    wrongFb: "❌ 아쉬워요! 구상나무는 한국에서만 자라는 <b>한국 고유종(Korean Fir)</b>입니다. 해외로 퍼져나간 것이지, 원산지는 우리나라예요.",
+    clue: "🔑 단서 1 획득 → 비밀 코드 첫 번째 자리: [K] ← '한국(Korea)의 나무!'"
+  },
+  {
+    room: "🔬 방 2 / 5 — 기후 분석실",
+    title: "온도 상승의 위협",
+    story: "기후 분석 컴퓨터가 잠겨 있어요! 구상나무가 살아가는 환경 조건을 알아야 비밀번호를 풀 수 있습니다. 연구원의 메모에는 '구상나무는 차가움을 좋아한다'고 적혀 있네요.",
+    hint: "구상나무는 '고산식물'이에요. 높은 산 꼭대기 = 차갑고 서늘한 곳! 그곳이 따뜻해지면 어떻게 될까요?",
+    q: "구상나무가 기후변화로 위협받는 가장 큰 이유는 무엇일까요?",
+    options: [
+      "사람들이 너무 많이 베어내서",
+      "기온 상승으로 고산지대가 따뜻해져 생존 환경이 줄어들어서",
+      "외래 해충이 새롭게 침입해서",
+      "산불이 너무 자주 발생해서"
+    ],
+    correct: 1,
+    correctFb: "✅ 정답! 구상나무는 서늘하고 눈이 많은 <b>고산 환경</b>에 수천 년간 적응했어요. 기온이 올라가면 살 수 있는 공간이 산 꼭대기로 갈수록 줄어들다가 결국 사라지게 됩니다. 이미 한라산 구상나무의 상당수가 말라 죽었어요!",
+    wrongFb: "❌ 틀렸어요! 가장 큰 원인은 <b>기온 상승</b>입니다. 구상나무는 서늘한 고산 환경에서만 살 수 있는데, 지구온난화로 그 환경이 빠르게 사라지고 있어요.",
+    clue: "🔑 단서 2 획득 → 비밀 코드 두 번째 자리: [L] ← '기온 상승(Lifting temperature)!'"
+  },
+  {
+    room: "🌡️ 방 3 / 5 — 기상 관측소",
+    title: "고사목의 증거",
+    story: "기상 관측소 창밖으로 갈색으로 변해 죽어가는 구상나무들이 보여요. 박연구원이 촬영한 사진과 데이터가 남겨져 있습니다. 어떤 현상이 구상나무를 직접 위협하는 걸까요?",
+    hint: "눈이 적게 오면 뿌리가 건조해지고, 봄이 일찍 오면 늦서리 피해를 입어요. 여름이 길어지면 해충도 늘어나요.",
+    q: "기후변화로 인해 구상나무에 직접적인 피해를 주는 현상이 <u>아닌</u> 것은?",
+    options: [
+      "겨울철 강설량 감소로 뿌리 수분 부족",
+      "봄철 이상고온으로 인한 늦서리 피해",
+      "여름철 고온으로 해충 증가",
+      "고산지대에 열대 나무가 급속히 증가"
+    ],
+    correct: 3,
+    correctFb: "✅ 정답! 열대 나무가 고산지대로 갑자기 올라오는 건 현실적으로 일어나지 않아요. 실제 위협은 강설량 감소, 이상고온, 해충 증가처럼 구상나무가 적응하지 못한 변화들이에요!",
+    wrongFb: "❌ 다시 생각해봐요! 나머지 세 가지는 모두 실제 구상나무에 피해를 주는 현상이에요. '열대 나무 급속 증가'는 고산지대에서 일어나지 않아요.",
+    clue: "🔑 단서 3 획득 → 비밀 코드 세 번째 자리: [I] ← '복합적 Impact(영향)!'"
+  },
+  {
+    room: "📋 방 4 / 5 — 보전 전략실",
+    title: "구상나무를 지켜라!",
+    story: "벽에 붙은 지도에는 구상나무 보전 전략이 표시되어 있어요. 탈출구 열쇠는 올바른 보전 방법을 찾아야 열립니다. 식물학자로서 어떤 방법이 가장 효과적일까요?",
+    hint: "씨앗을 보관하면 나중에 다시 심을 수 있어요! 국립생태원에서도 실제로 하고 있는 방법이에요.",
+    q: "구상나무 보전을 위한 가장 효과적이고 과학적인 방법은?",
+    options: [
+      "모든 구상나무를 평지로 이식한다",
+      "씨앗은행(종자 보관)으로 유전자원을 보전하고 복원 연구를 한다",
+      "인공 눈을 고산지대에 뿌려 환경을 유지한다",
+      "구상나무 주변에 에어컨을 설치한다"
+    ],
+    correct: 1,
+    correctFb: "✅ 정답! <b>씨앗은행(종자 보관)</b>은 실제 국립생태원에서 활용하는 방법이에요! 구상나무의 씨앗과 유전자원을 안전하게 보관하고, 적합한 환경에 복원하는 연구가 활발히 진행 중이랍니다.",
+    wrongFb: "❌ 아쉬워요! 평지 이식이나 인공 냉방은 현실적이지 않아요. 가장 과학적이고 효과적인 방법은 <b>씨앗은행</b>을 통한 유전자원 보전과 복원 연구예요.",
+    clue: "🔑 단서 4 획득 → 비밀 코드 네 번째 자리: [M] ← '씨앗 보전 Method(방법)!'"
+  },
+  {
+    room: "🚀 방 5 / 5 — 최후의 탈출구",
+    title: "탄소중립과 우리의 약속",
+    story: "마지막 문 앞에 섰어요! 문에는 '지구를 위한 약속을 입력하시오'라고 적혀 있습니다. 구상나무를 지키는 근본적인 해결책은 기후변화를 막는 것! 우리가 할 수 있는 일은 무엇일까요?",
+    hint: "온실가스를 줄이는 것이 기후변화의 근본 해결책이에요. 작은 실천들이 쌓이면 큰 변화가 돼요!",
+    q: "구상나무와 같은 기후변화 피해 생물을 지키기 위해 우리가 실천할 수 있는 가장 근본적인 일은?",
+    options: [
+      "산에 더 자주 올라가 구상나무를 직접 관찰한다",
+      "탄소 배출을 줄이는 생활 습관으로 기후변화를 늦춘다",
+      "구상나무 화분을 집에서 키운다",
+      "기후변화 관련 다큐멘터리를 본다"
+    ],
+    correct: 1,
+    correctFb: "✅ 정답! 구상나무를 근본적으로 지키는 방법은 <b>기후변화를 늦추는 것</b>이에요! 대중교통 이용, 에너지 절약, 채식 늘리기, 일회용품 줄이기 등 작은 실천이 모여 구상나무를 지킬 수 있어요. 🎉 탈출 성공!",
+    wrongFb: "❌ 관찰이나 다큐멘터리도 좋지만, 가장 근본적인 해결책은 <b>탄소 배출 줄이기</b>예요! 기후변화를 늦춰야 구상나무가 살아남을 수 있어요.",
+    clue: "🔑 최종 코드 완성: [K — L — I — M] = KLIM(기후)! 🚪✨ 문이 열렸어요!"
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+let hintOpen = false;
+
+function startGame() {
+  document.getElementById('title-screen').classList.remove('active');
+  document.getElementById('hdr-progress').style.display = '';
+  loadPuzzle(0);
+  document.getElementById('puzzle-screen').classList.add('active');
+}
+
+function loadPuzzle(idx) {
+  answered = false;
+  hintOpen = false;
+  const p = puzzles[idx];
+
+  document.getElementById('room-badge').textContent = p.room;
+  document.getElementById('puzzle-title').textContent = p.title;
+  document.getElementById('puzzle-story').textContent = p.story;
+  document.getElementById('hint-box').textContent = '💡 ' + p.hint;
+  document.getElementById('hint-box').classList.remove('show');
+  document.getElementById('hint-toggle').textContent = '💡 힌트 보기';
+  document.getElementById('q-text').textContent = p.q;
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+
+  const clue = document.getElementById('clue-box');
+  clue.className = 'clue-box';
+  clue.textContent = '';
+
+  const btnNext = document.getElementById('btn-next');
+  btnNext.className = 'btn-next';
+  btnNext.textContent = idx < puzzles.length - 1 ? '다음 방으로 →' : '🚪 탈출하기!';
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  const nums = ['①', '②', '③', '④'];
+  p.options.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = nums[i] + '  ' + o;
+    btn.onclick = () => answer(i);
+    opts.appendChild(btn);
+  });
+
+  updateProgress(idx);
+}
+
+function updateProgress(idx) {
+  const pct = (idx / puzzles.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = '미션 ' + (idx + 1) + ' / ' + puzzles.length;
+}
+
+function toggleHint() {
+  hintOpen = !hintOpen;
+  document.getElementById('hint-box').classList.toggle('show', hintOpen);
+  document.getElementById('hint-toggle').textContent = hintOpen ? '💡 힌트 닫기' : '💡 힌트 보기';
+}
+
+function answer(idx) {
+  if (answered) return;
+  answered = true;
+  const p = puzzles[current];
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback');
+  const clue = document.getElementById('clue-box');
+  const btnNext = document.getElementById('btn-next');
+
+  if (idx === p.correct) {
+    btns[idx].classList.add('correct');
+    score += 100;
+    fb.className = 'feedback correct-fb show';
+    fb.innerHTML = '<div class="feedback-title">정답! 🎯</div>' + p.correctFb;
+    clue.className = 'clue-box show';
+    clue.textContent = p.clue;
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[p.correct].classList.add('correct');
+    fb.className = 'feedback wrong-fb show';
+    fb.innerHTML = '<div class="feedback-title">아쉬워요! 😅</div>' + p.wrongFb;
+  }
+
+  btnNext.className = 'btn-next show';
+}
+
+function nextPuzzle() {
+  current++;
+  document.getElementById('puzzle-screen').classList.remove('active');
+
+  if (current >= puzzles.length) {
+    showClear();
+  } else {
+    setTimeout(() => {
+      loadPuzzle(current);
+      document.getElementById('puzzle-screen').classList.add('active');
+    }, 50);
+  }
+}
+
+function showClear() {
+  document.getElementById('hdr-progress').style.display = '';
+  document.getElementById('progress-fill').style.width = '100%';
+  document.getElementById('progress-label').textContent = '✅ 완료!';
+  document.getElementById('clear-screen').classList.add('active');
+  document.getElementById('final-score').textContent = score;
+
+  const pct = score / 500;
+  let stars = '⭐⭐';
+  if (pct >= 1.0) stars = '⭐⭐⭐⭐⭐';
+  else if (pct >= 0.8) stars = '⭐⭐⭐⭐';
+  else if (pct >= 0.6) stars = '⭐⭐⭐';
+  document.getElementById('star-display').textContent = stars;
+}
+
+function restartGame() {
+  current = 0;
+  score = 0;
+  answered = false;
+  hintOpen = false;
+  document.getElementById('clear-screen').classList.remove('active');
+  loadPuzzle(0);
+  document.getElementById('puzzle-screen').classList.add('active');
+}
+
+function copyResult() {
+  const stars = document.getElementById('star-display').textContent;
+  const txt = `[구상나무 기후위기탈출]\n국립생태원 생태진로체험 — 식물학자 편\n최종 점수: ${score}/500점 ${stars}\n\n구상나무를 지키기 위해 탄소를 줄여요! 🌲`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(() => alert('📋 결과가 클립보드에 복사되었어요!'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('📋 결과가 복사되었어요!');
+  }
+}
+</script>
+</body>
+</html>
